@@ -4,7 +4,7 @@ import java.awt.event.*;
 import java.util.HashSet;
 import javax.swing.*;
 
-
+//game
 public class PacMan extends JPanel {
     
     int rowCount = 21;
