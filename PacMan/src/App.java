@@ -16,9 +16,11 @@ public class App {
         frame.setResizable(false);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        PacMan pacmangame = new PacMan();
-        frame.add(pacmangame);
+        PacMan pacmanGame = new PacMan();
+        frame.add(pacmanGame);
         frame.pack();
+        pacmanGame.requestFocus();
+        frame.setVisible(true);
 
     }
 }

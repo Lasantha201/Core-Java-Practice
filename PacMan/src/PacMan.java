@@ -4,7 +4,7 @@ import java.util.HashSet;
 import javax.swing.*;
 
 
-public class PacMan extends JPanel {
+public class PacMan extends JPanel implements ActionListener, KeyListener {
 
     class Block{
         int x;
@@ -15,6 +15,9 @@ public class PacMan extends JPanel {
 
         int startX;
         int startY;
+        char direction = 'U'; //U, D, L, R
+        int velocityX = 0;
+        int velocityY = 0;
 
         Block(Image image, int x, int y, int height, int width){
 
@@ -25,6 +28,34 @@ public class PacMan extends JPanel {
             this.height = height;
             this.startX = x;
             this.startY = y;
+    }
+
+    void updateDirection(char direction){
+        this.direction = direction;
+        updateVelocity();
+
+    }
+
+    void updateVelocity(){
+
+        if(this.direction == 'U'){
+            this.velocityX = 0;
+            this.velocityY = -tileSize/4;
+
+        }else if(this.direction == 'Y'){
+            this.velocityX = 0;
+            this.velocityY = tileSize/4;
+        
+        }else if(this.direction == 'L'){
+            this.velocityX = -tileSize/4;
+            this.velocityY = tileSize/4;
+        
+        }else if(this.direction == 'R'){
+            this.velocityX = tileSize/4;
+            this.velocityY = 0;
+        }
+        
+
     }
 
 
@@ -83,9 +114,13 @@ public class PacMan extends JPanel {
         HashSet<Block> ghosts;
         Block pacman;
 
+        Timer gameLoop;
+
     public PacMan() {
         setPreferredSize(new Dimension(bordWidth, bordHeight));
         setBackground(Color.BLACK);
+        addKeyListener(this);
+        setFocusable(true);
 
         //load Images
         wallImage = new ImageIcon(getClass().getResource("./wall.png")).getImage();
@@ -102,6 +137,8 @@ public class PacMan extends JPanel {
 
 
         loadMap();
+        gameLoop = new Timer(50, this);
+        gameLoop.start();
       
 
 
@@ -120,8 +157,8 @@ public class PacMan extends JPanel {
                 String row = tileMap[r];
                 char tileMapChar  = row.charAt(c);
 
-                int x = c * tileSize;
-                int y = r * tileSize;
+                int x = c*tileSize;
+                int y = r*tileSize;
 
                 if(tileMapChar == 'X'){
                     Block wall = new Block(wallImage, x, y, tileSize, tileSize );
@@ -182,6 +219,57 @@ public class PacMan extends JPanel {
         }
 
 
+    }
+
+    public void move(){
+        pacman.x += pacman.velocityX;
+        pacman.y += pacman.velocityY;
+
+        //Check wall collisions
+        for(Block wall : walls){
+            if (collision(pacman, wall)) {
+                pacman.x -= pacman.velocityX;
+                pacman.y -= pacman.velocityY;
+                break;
+            }
+        }
+
+    }
+
+   public boolean collision(Block a, Block b) {
+        return  a.x < b.x + b.width &&
+                a.x + a.width > b.x &&
+                a.y < b.y + b.height &&
+                a.y + a.height > b.y;
+    }
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        move();
+        repaint();
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {}
+
+    @Override
+    public void keyPressed(KeyEvent e) {}
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        //System.out.println("KeyEvent: " + e.getKeyCode());
+
+        if (e.getKeyCode() == KeyEvent.VK_UP) {
+            pacman.updateDirection('U');
+        }
+        else if (e.getKeyCode() == KeyEvent.VK_DOWN) {
+            pacman.updateDirection('D');
+        }
+        else if (e.getKeyCode() == KeyEvent.VK_LEFT) {
+            pacman.updateDirection('L');
+        }
+        else if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
+            pacman.updateDirection('R');
+        }
     }
 
 
