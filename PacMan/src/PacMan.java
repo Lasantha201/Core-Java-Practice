@@ -1,6 +1,7 @@
 import java.awt.*;
 import java.awt.event.*;
 import java.util.HashSet;
+import java.util.Random;
 import javax.swing.*;
 
 
@@ -31,8 +32,20 @@ public class PacMan extends JPanel implements ActionListener, KeyListener {
     }
 
     void updateDirection(char direction){
+        char prevDirection = this.direction;
         this.direction = direction;
         updateVelocity();
+        this.x += this.velocityX;
+        this.y += this.velocityY;
+
+        for(Block wall : walls){
+            if(collision(this, wall)){
+                this.x -= this.velocityX;
+                this.y -= this.velocityY;
+                this.direction =prevDirection;
+                updateVelocity();
+            }
+        }
 
     }
 
@@ -42,13 +55,13 @@ public class PacMan extends JPanel implements ActionListener, KeyListener {
             this.velocityX = 0;
             this.velocityY = -tileSize/4;
 
-        }else if(this.direction == 'Y'){
+        }else if(this.direction == 'D'){
             this.velocityX = 0;
             this.velocityY = tileSize/4;
         
         }else if(this.direction == 'L'){
             this.velocityX = -tileSize/4;
-            this.velocityY = tileSize/4;
+            this.velocityY = 0;
         
         }else if(this.direction == 'R'){
             this.velocityX = tileSize/4;
@@ -116,6 +129,10 @@ public class PacMan extends JPanel implements ActionListener, KeyListener {
 
         Timer gameLoop;
 
+        char[] directions = {'U', 'D', 'L', 'R'};
+        Random random = new Random();
+
+
     public PacMan() {
         setPreferredSize(new Dimension(bordWidth, bordHeight));
         setBackground(Color.BLACK);
@@ -137,6 +154,12 @@ public class PacMan extends JPanel implements ActionListener, KeyListener {
 
 
         loadMap();
+
+        for(Block ghost : ghosts){
+            char newDirectory = directions[random.nextInt(4)];
+            ghost.updateDirection(newDirectory);
+        }
+
         gameLoop = new Timer(50, this);
         gameLoop.start();
       
@@ -206,11 +229,11 @@ public class PacMan extends JPanel implements ActionListener, KeyListener {
         g.drawImage(pacman.image,pacman.x, pacman.y, pacman.width, pacman.height, null);
 
         for(Block ghost : ghosts){
-            g.drawImage(ghost.image, ghost.x, ghost.y, ghost.height, ghost.width, null);
+            g.drawImage(ghost.image, ghost.x, ghost.y, ghost.width, ghost.height, null);
         }
 
         for(Block wall : walls){
-            g.drawImage(wall.image, wall.x, wall.y, wall.height, wall.width, null);
+            g.drawImage(wall.image, wall.x, wall.y, wall.width, wall.height, null);
         }
 
         g.setColor(Color.GRAY);
@@ -233,6 +256,23 @@ public class PacMan extends JPanel implements ActionListener, KeyListener {
                 break;
             }
         }
+
+        //check ghost collison
+        for(Block ghost : ghosts){
+            ghost.x += ghost.velocityX;
+            ghost.y += ghost.velocityY;
+
+            for(Block wall : walls){
+                if(collision(ghost, wall) || ghost.x + ghost.width >= bordWidth){
+                    ghost.x -= ghost.velocityX;
+                    ghost.y -= ghost.velocityY;
+                    char newDirectory = directions[random.nextInt(4)];
+                    ghost.updateDirection(newDirectory);
+                }
+            }
+        }
+
+
 
     }
 
@@ -270,9 +310,22 @@ public class PacMan extends JPanel implements ActionListener, KeyListener {
         else if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
             pacman.updateDirection('R');
         }
+
+
+        if(pacman.direction == 'U'){
+            pacman.image = pacmanup;
+        
+        }else if(pacman.direction == 'D'){
+            pacman.image = packmandown;
+        
+        }else if(pacman.direction == 'L'){
+            pacman.image = packmanleft;
+        
+        }else if(pacman.direction == 'R'){
+            pacman.image = packmanright;
+        }
+
+
     }
-
-
-
         
 }
